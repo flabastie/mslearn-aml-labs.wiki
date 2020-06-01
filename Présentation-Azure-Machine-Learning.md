@@ -44,3 +44,10 @@ Les ressources d’un espace de travail sont notamment :
 
 Les espaces de travail sont des ressources Azure et sont par conséquent définis au sein d’un groupe de ressources dans un abonnement Azure, avec d’autres ressources Azure associées nécessaires pour prendre en charge l’espace de travail.
 
+![01-02-workspace.jpg](https://github.com/flabastie/mslearn-aml-labs/blob/master/infos/img/01-02-workspace.jpg)
+
+Les ressources Azure créées avec un espace de travail sont notamment :   
+
+...
+
+
