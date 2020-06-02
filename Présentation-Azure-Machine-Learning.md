@@ -89,5 +89,5 @@ az ml workspace create -w 'aml-workspace' -g 'aml-resources'
 
 * Région : vérifier que la région dans laquelle vous créez l’espace de travail prendra en charge les ressources dont vous aurez besoin.
 * Edition: Les espaces de travail Azure Machine Learning sont disponibles dans deux éditions :
-- Entreprise : comprend toutes les fonctionnalités.
-- De base : inclut les principales fonctionnalités, mais pas les outils Concepteur ni graphiques pour le machine learning automatisé ou la supervision de la dérive des données (Data Drift Monitoring).
+> - Entreprise : comprend toutes les fonctionnalités.
+> - De base : inclut les principales fonctionnalités, mais pas les outils Concepteur ni graphiques pour le machine learning automatisé ou la supervision de la dérive des données (Data Drift Monitoring).
