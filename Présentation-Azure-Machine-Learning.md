@@ -91,3 +91,122 @@ az ml workspace create -w 'aml-workspace' -g 'aml-resources'
 * Edition: Les espaces de travail Azure Machine Learning sont disponibles dans deux éditions :
   - Entreprise : comprend toutes les fonctionnalités.
   - De base : inclut les principales fonctionnalités, mais pas les outils Concepteur ni graphiques pour le machine learning automatisé ou la supervision de la dérive des données (Data Drift Monitoring).
+
+### Outils et interfaces Azure Machine Learning
+
+- Interfaces utilisateur spécifiquement conçues pour Azure Machine Learning
+- Interface programmatique pour gérer les ressources de l’espace de travail et exécuter des opérations ML.
+
+### Azure Machine Learning Studio
+
+- Possible de gérer les ressources dans espace de travail Azure Machine Learning dans le portail Azure.
+- Aussi Azure Machine Learning est une interface dédiée plus ciblée.
+
+Azure Machine Learning Studio => outil basé sur le web   
+pour la gestion d’un espace de travail Azure Machine Learning. 
+
+Permet de créer, de gérer et de consulter toutes les ressources de espace de travail et **fournit les outils graphiques suivants** :
+
+- **Concepteur** : interface de glisser-déposer pour le développement de modèles Machine Learning « sans code ».
+- **Machine learning automatisé** : interface de l’Assistant qui vous permet d’entraîner un modèle à l’aide d’une combinaison d’algorithmes et de techniques de prétraitement des données pour rechercher le modèle le mieux adapté à vos données.
+
+> Un outil précédemment publié nommé Azure Machine Learning Studio fournissait un service gratuit pour le développement de modèles Machine Learning par glisser-déposer. L’interface Studio pour le service Azure Machine Learning comprend cette fonctionnalité dans l’outil Concepteur ainsi que d’autres fonctionnalités de gestion des ressources d’espace de travail.
+
+**Pour utiliser Azure Machine Learning Studio** => https://ml.azure.com
+
+### SDK Azure Machine Learning
+
+Approche basée sur le code pour gérer les ressources.   
+En écrivant des scripts pour créer et gérer des ressources, vous pouvez :
+- Exécuter des opérations Machine Learning à partir de votre environnement de dév.
+- Automatiser la création et la configuration des ressources pour pouvoir les répéter.
+- Garantir la cohérence des ressources qui doivent être répliquées dans plusieurs environnements.
+- Incorporer la configuration des ressources Machine Learning dans les workflows DevOps, tels que les pipelines d’intégration continue et de déploiement continu (CI/CD).
+
+Azure Machine Learning fournit des kits de développement logiciel (SDK) pour Python et R.
+
+### Installation du SDK Azure Machine Learning pour Python
+
+```
+pip install azureml-sdk
+```
+
+Le SDK comprend des bonus facultatifs.
+
+```
+pip install azureml-sdk[notebooks,automl,explain]
+```
+
+### Connexion à un espace de travail
+
+Moyen le plus simple de se connecter à un espace de travail consiste à utiliser un fichier de configuration d’espace:
+
+```
+{
+    "subscription_id": "1234567-abcde-890-fgh...",
+    "resource_group": "aml-resources",
+    "workspace_name": "aml-workspace"
+}
+```
+
+Pour vous connecter à l’espace de travail à l’aide du fichier de configuration, vous pouvez utiliser la méthode from_config de la classe Workspace dans le SDK, comme illustré ici :
+
+```
+from azureml.core import Workspace   
+ws = Workspace.from_config()
+```
+
+Par défaut, la méthode from_config recherche un fichier nommé config.json dans le dossier qui contient le fichier de code Python, mais vous pouvez spécifier un autre chemin si nécessaire.
+
+En guise d’alternative à l’utilisation d’un fichier de configuration, vous pouvez utiliser la méthode get de la classe Workspace avec les détails de l’abonnement, du groupe de ressources et de l’espace de travail spécifiés de manière explicite comme indiqué ici :
+
+```
+from azureml.core import Workspace
+
+ws = Workspace.get(name='aml-workspace',
+                   subscription_id='1234567-abcde-890-fgh...',
+                   resource_group='aml-resources')
+```
+
+### Utilisation de la classe Workspace
+
+La classe Workspace est le point de départ de la plupart des opérations de code. Par exemple, vous pouvez utiliser son attribut compute_targets pour récupérer un objet dictionary contenant les cibles de calcul définies dans l’espace de travail, comme suit :
+
+```
+for compute_name in ws.compute_targets:
+    compute = ws.compute_targets[compute_name]
+    print(compute.name, ":", compute.type)
+```
+
+Le SDK contient une bibliothèque complète de classes que vous pouvez utiliser pour créer, gérer et utiliser de nombreux types de ressources dans un espace de travail Azure Machine Learning.
+
+### Extension CLI Azure Machine Learning
+
+L’interface de ligne de commande Azure (Azure CLI) est un outil en ligne commande multiplateforme pour la gestion des ressources Azure. L’extension CLI Azure Machine Learning est un package supplémentaire qui fournit des commandes pour utiliser Azure Machine Learning. Pour installer l’extension CLI Azure Machine Learning, vous devez d’abord installer Azure CLI. 
+
+Après l’installation d’Azure CLI, vous pouvez ajouter l’extension CLI Azure Machine Learning en exécutant la commande suivante :
+
+```
+az extension add -n azure-cli-ml
+```
+
+Pour utiliser l’extension CLI Azure Machine Learning, exécutez la commande az ml avec les paramètres appropriés pour l’action que vous souhaitez effectuer. Par exemple, pour lister les cibles de calcul dans un espace de travail, exécutez la commande suivante :
+
+```
+az ml computetarget list -g 'aml-resources' -w 'aml-workspace'
+```
+> Dans l’exemple de code ci-dessus, le paramètre -g spécifie le nom du groupe de ressources dans lequel l’espace de travail Azure Machine Learning spécifié dans le paramètre -w est défini. Ces paramètres sont des alias raccourcis pour --resource-group et --workspace-name.
+
+### Instances de calcul
+
+Azure Machine Learning permet de créer des instances de calcul dans un espace de travail afin de fournir un environnement de développement géré avec toutes les autres ressources de l’espace de travail.
+
+![Instance de calcul](https://github.com/flabastie/mslearn-aml-labs/blob/master/infos/img/01-05-notebook-vm.jpg)
+
+Les instances de calcul incluent des installations de notebooks Jupyter et JupyterLab dont vous pouvez vous servir pour écrire et exécuter du code qui emploie le SDK Azure Machine Learning afin d’utiliser des ressources dans votre espace de travail.
+
+Vous pouvez choisir une image de machine virtuelle qui fournit la spécification de calcul dont vous avez besoin, allant des machines virtuelles avec processeur uniquement de petite taille aux grandes stations de travail compatibles GPU. Étant donné que les machines virtuelles sont hébergées dans Azure, vous payez uniquement les ressources de calcul lorsqu’elles sont en cours d’exécution ; ainsi, vous pouvez créer une machine virtuelle adaptée à vos besoins et l’arrêter quand votre charge de travail est terminée pour réduire les coûts.
+
+Vous pouvez stocker les notebooks indépendamment dans le stockage de l’espace de travail et les ouvrir sur n’importe quelle machine virtuelle.
+
+
