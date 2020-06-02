@@ -209,4 +209,8 @@ Vous pouvez choisir une image de machine virtuelle qui fournit la spécification
 
 Vous pouvez stocker les notebooks indépendamment dans le stockage de l’espace de travail et les ouvrir sur n’importe quelle machine virtuelle.
 
+### Visual Studio Code
+
+**L’extension Azure Machine Learning pour VS Code** fournit une interface graphique pour l’utilisation des ressources dans un espace de travail Azure Machine Learning. Vous pouvez combiner les fonctionnalités des extensions Azure Machine Learning et Python pour gérer une charge de travail Machine Learning complète de bout en bout dans Azure Machine Learning à partir de l’environnement VS Code.
+
 
