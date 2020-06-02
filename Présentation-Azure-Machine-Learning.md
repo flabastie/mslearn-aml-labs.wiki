@@ -48,6 +48,41 @@ Les espaces de travail sont des ressources Azure et sont par conséquent défini
 
 Les ressources Azure créées avec un espace de travail sont notamment :   
 
-...
+* Compte de stockage
+* Instance Application Insights
+* Instance Azure Key Vault
+* Machines virtuelles
+* Registre de conteneurs
+
+**Contrôle d’accès en fonction du rôle**
+
+Vous pouvez assigner des stratégies d’autorisation basée sur les rôles à un espace de travail, ce qui vous permet de gérer les autorisations qui limitent les actions que des principaux AAD (Azure Active Directory) spécifiques peuvent effectuer. 
+
+### Création d’un espace de travail
+
+On peux créer un espace de travail de l’une des manières suivantes :
+* Dans le portail Microsoft Azure, en créant une ressource Machine Learning
+* Utiliser le SDK Python pour Azure Machine Learning afin d’exécuter du code qui crée un espace de travail.
+
+```
+from azureml.core import Workspace
+    
+    ws = Workspace.create(name='aml-workspace', 
+                      subscription_id='123456-abc-123...',
+                      resource_group='aml-resources',
+                      create_resource_group=True,
+                      location='eastus',
+                      sku='enterprise'
+                     )
+````
+
+* Utiliser l’interface de ligne de commande (CLI) Azure avec l’extension CLI Azure Machine Learning.   
+  (Suppose qu’un groupe de ressources nommé aml-resources a déjà été créé)   
+
+```
+az ml workspace create -w 'aml-workspace' -g 'aml-resources'
+```
+
+* Créer un modèle Azure Resource Manager.   
 
 
