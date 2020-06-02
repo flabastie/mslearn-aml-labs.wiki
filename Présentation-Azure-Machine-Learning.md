@@ -213,4 +213,175 @@ Vous pouvez stocker les notebooks indépendamment dans le stockage de l’espace
 
 **L’extension Azure Machine Learning pour VS Code** fournit une interface graphique pour l’utilisation des ressources dans un espace de travail Azure Machine Learning. Vous pouvez combiner les fonctionnalités des extensions Azure Machine Learning et Python pour gérer une charge de travail Machine Learning complète de bout en bout dans Azure Machine Learning à partir de l’environnement VS Code.
 
+### Expériences Azure Machine Learning
 
+Exécution d’expériences, en général pour explorer des données ou générer et évaluer des modèles prédictifs.
+
+> Dans Azure Machine Learning, une expérience est un processus nommé, généralement l’exécution d’un script ou d’un pipeline, qui peut générer des métriques et des sorties, et faire l’objet d’un suivi dans l’espace de travail Azure Machine Learning.
+
+Une expérience peut être exécutée plusieurs fois, avec des données, du code ou des paramètres différents. Azure Machine Learning effectue le suivi de chaque exécution, ce qui vous permet de voir l’historique des exécutions et de comparer les résultats de chaque exécution.
+
+### Contexte d’exécution de l’expérience
+
+Lorsque vous soumettez une expérience, vous utilisez son contexte d’exécution pour initialiser et arrêter l’exécution de l’expérience qui est suivie dans Azure Machine Learning, comme illustré dans l’exemple de code suivant :
+
+```
+from azureml.core import Experiment
+
+# create an experiment variable
+experiment = Experiment(workspace = ws, name = "my-experiment")
+
+# start the experiment
+run = experiment.start_logging()
+
+# experiment code goes here
+
+# end the experiment
+run.complete()
+```
+
+Une fois l’exécution de l’expérience terminée, vous pouvez voir ses détails sous l’onglet Expériences dans Azure Machine Learning Studio.
+
+### Journalisation de métriques et création de sorties
+
+Les expériences sont particulièrement utiles lorsqu’elles produisent des métriques et des sorties qui peuvent être suivies entre les exécutions.
+
+**Journalisation de métriques**
+
+Chaque expérience génère des fichiers journaux qui incluent les messages qui seraient écrits sur le terminal lors d’une exécution interactive. Cela vous permet d’utiliser des instructions print simples pour écrire des messages dans le journal. Toutefois, si vous souhaitez enregistrer des métriques nommées à des fins de comparaison entre les exécutions, vous pouvez le faire à l’aide de l’objet Run qui fournit une plage de fonctions de journalisation spécialement à cet effet. Les voici :
+
+- log : enregistrez une seule valeur nommée.
+- log_list : enregistrez une liste nommée de valeurs.
+- log_row : enregistrez une ligne avec plusieurs colonnes.
+- log_table : enregistrez un dictionnaire sous forme de table.
+- log_image : enregistrez un fichier image ou un tracé.
+
+Par exemple, le code suivant enregistre le nombre d’observations (enregistrements) dans un fichier CSV :
+
+```
+from azureml.core import Experiment
+import pandas as pd
+
+# Create an Azure ML experiment in your workspace
+experiment = Experiment(workspace = ws, name = 'my-experiment')
+
+# Start logging data from the experiment
+run = experiment.start_logging()
+
+# load the dataset and count the rows
+data = pd.read_csv('data.csv')
+row_count = (len(data))
+
+# Log the row count
+run.log('observations', row_count)
+
+# Complete the experiment
+run.complete()
+```
+
+### Récupération et affichage des métriques journalisées
+
+Vous pouvez afficher les métriques journalisées par une exécution d’expérience dans Azure Machine Learning Studio ou à l’aide du widget RunDetails dans un notebook, comme illustré ici :
+
+```
+from azureml.widgets import RunDetails
+RunDetails(run).show()
+```
+
+Vous pouvez également récupérer les métriques à l’aide de la méthode get_metrics de l’objet Run, qui retourne une représentation JSON des métriques, comme illustré ici :
+
+```
+import json
+
+# Get logged metrics
+metrics = run.get_metrics()
+print(json.dumps(metrics, indent=2))
+```
+
+Le code précédent produit une sortie similaire à ce qui suit :
+
+```
+{
+  "observations": 15000
+}
+```
+
+### Fichiers de sortie d’une expérience
+
+En plus de la journalisation des métriques, une expérience peut générer des fichiers de sortie. Ceux-ci sont souvent des modèles Machine Learning entraînés, mais vous pouvez enregistrer n’importe quel type de fichier et le rendre disponible en tant que sortie de l’exécution de votre expérience. Les fichiers de sortie d’une expérience sont enregistrés dans son dossier output.
+
+La technique que vous utilisez pour ajouter des fichiers aux sorties d’une expérience dépend de la façon dont vous exécutez l’expérience. Les exemples indiqués jusqu’à présent permettent de contrôler le cycle de vie des expériences inline dans votre code. Lorsque vous adoptez cette approche, vous pouvez charger des fichiers locaux dans le dossier output de l’exécution à l’aide de la méthode upload_file de l’objet Run dans le code de votre expérience, comme illustré ici :
+
+```
+run.upload_file(name='outputs/sample.csv', path_or_stream='./sample.csv')
+```
+
+Lors de l’exécution d’une expérience dans un contexte de calcul distant (que nous aborderons plus loin dans ce cours), tous les fichiers écrits dans le dossier de sorties dans le contexte de calcul sont automatiquement chargés sur le dossier de sorties de l’exécution une fois celle-ci terminée.
+
+Quelle que soit l’approche utilisée pour exécuter votre expérience, vous pouvez récupérer une liste de fichiers de sortie à partir de l’objet Run comme suit :
+
+```
+import json
+
+files = run.get_file_names()
+print(json.dumps(files, indent=2))
+```
+Le code précédent produit une sortie similaire à ce qui suit :
+```
+[
+  "outputs/sample.csv"
+]
+```
+
+### Exécution d’un script en tant qu’expérience
+
+Vous pouvez exécuter une expérience inline à l’aide de la méthode start_logging de l’objet Experiment, mais il est plus courant d’encapsuler la logique d’expérience dans un script et d’exécuter le script en tant qu’expérience. Le script peut être exécuté dans n’importe quel contexte de calcul valide, ce qui en fait une solution plus flexible pour l’exécution d’expériences à grande échelle.
+
+Un script d’expérience est simplement un fichier de code Python qui contient le code que vous souhaitez exécuter dans l’expérience. Pour accéder au contexte d’exécution de l’expérience (qui est nécessaire pour journaliser les métriques), le script doit importer la classe azureml.core.Run et appeler sa méthode get_context. Le script peut ensuite utiliser le contexte d’exécution pour journaliser les métriques, charger des fichiers et effectuer l’expérience, comme illustré ici :
+
+```
+from azureml.core import Run
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+# Get the experiment run context
+run = Run.get_context()
+
+# load the diabetes dataset
+data = pd.read_csv('data.csv')
+
+# Count the rows and log the result
+row_count = (len(data))
+run.log('observations', row_count)
+
+# Save a sample of the data
+os.makedirs('outputs', exist_ok=True)
+data.sample(100).to_csv("outputs/sample.csv", index=False, header=True)
+
+# Complete the run
+run.complete()
+```
+
+Pour exécuter un script en tant qu’expérience, vous devez définir une configuration d’exécution qui définit l’environnement Python dans lequel le script sera exécuté et une configuration d’exécution de script qui associe l’environnement d’exécution au script. Vous les implémentez à l’aide des objets RunConfiguration et ScriptRunConfig.
+
+Par exemple, le code suivant peut être utilisé pour exécuter une expérience basée sur un script dans le dossier experiment_files (qui doit également contenir tous les fichiers utilisés par le script, tels que le fichier data.csv dans l’exemple de code de script précédent) :
+
+```
+from azureml.core import Experiment, RunConfiguration, ScriptRunConfig
+
+# create a new RunConfig object
+experiment_run_config = RunConfiguration()
+
+# Create a script config
+script_config = ScriptRunConfig(source_directory=experiment_folder, 
+                      script='experiment.py',
+                      run_config=experiment_run_config) 
+
+# submit the experiment
+experiment = Experiment(workspace = ws, name = 'my-experiment')
+run = experiment.submit(config=script_config)
+run.wait_for_completion(show_output=True)
+```
+
+> L’objet RunConfig définit l’environnement Python pour l’expérience, notamment les packages disponibles pour le script. Si votre script dépend de packages qui ne sont pas inclus dans l’environnement par défaut, vous devez associer RunConfig à un objet Environment qui utilise un objet CondaDependencies pour spécifier les packages Python requis.
