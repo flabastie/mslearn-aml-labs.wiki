@@ -24,7 +24,7 @@ Azure Machine Learning permet de gérer les éléments suivants :
 
 ### Espaces de travail Azure Machine Learning
 
-Un espace de travail est un contexte pour les expériences, les données, les cibles de calcul et les autres ressources associées à une charge de travail Machine Learning.
+> Un espace de travail est un contexte pour les expériences, les données, les cibles de calcul et les autres ressources associées à une charge de travail Machine Learning.
 
 ### Espaces de travail pour les ressources Machine Learning
 
